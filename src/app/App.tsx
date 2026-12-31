@@ -40,7 +40,8 @@ export default function App() {
       <div className="layout">
         <div className="controls-column">
           <h1 className="site-title">
-            <RansomText text="P5R Animator" />
+            <img className="site-logo" src={publicUrl('logo.webp')} alt="P5R" />
+            <RansomText text="Animator" />
           </h1>
           <ControlPanel
             store={store}

@@ -161,8 +161,17 @@ body {
 
 .site-title {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.8vw, 12px);
   margin: 0 0 clamp(10px, 1vw, 16px);
   line-height: 1;
+}
+
+.site-logo {
+  display: block;
+  height: clamp(68px, 5.6vw, 100px);
+  width: auto;
 }
 
 .site-title .ransom-text {
