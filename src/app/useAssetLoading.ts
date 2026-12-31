@@ -8,6 +8,18 @@ export interface AssetLoadingController {
   error: string
 }
 
+let assetStorePromise: Promise<AssetStore> | null = null
+
+function getAssetStore(): Promise<AssetStore> {
+  if (!assetStorePromise) {
+    assetStorePromise = createAssetStore().catch((cause) => {
+      assetStorePromise = null
+      throw cause
+    })
+  }
+  return assetStorePromise
+}
+
 export function useAssetLoading(form: AnimatorFormState): AssetLoadingController {
   const [store, setStore] = useState<AssetStore | null>(null)
   const [error, setError] = useState('')
@@ -16,13 +28,27 @@ export function useAssetLoading(form: AnimatorFormState): AssetLoadingController
     setError(cause instanceof Error ? cause.message : String(cause))
   }, [])
 
+  const trackLoad = useCallback(
+    (task: Promise<unknown>) => {
+      task.then(
+        () => setError(''),
+        reportError,
+      )
+    },
+    [reportError],
+  )
+
   useEffect(() => {
     let cancelled = false
-    createAssetStore()
+    getAssetStore()
       .then((created) => {
-        if (!cancelled) setStore(created)
+        if (cancelled) return
+        setError('')
+        setStore(created)
       })
-      .catch(reportError)
+      .catch((cause) => {
+        if (!cancelled) reportError(cause)
+      })
     return () => {
       cancelled = true
     }
@@ -30,24 +56,24 @@ export function useAssetLoading(form: AnimatorFormState): AssetLoadingController
 
   useEffect(() => {
     if (!store || form.portraitUploadUrl || !form.variantId) return
-    store.ensureVariant(form.characterId, form.variantId).catch(reportError)
-  }, [store, form.characterId, form.variantId, form.portraitUploadUrl, reportError])
+    trackLoad(store.ensureVariant(form.characterId, form.variantId))
+  }, [store, form.characterId, form.variantId, form.portraitUploadUrl, trackLoad])
 
   useEffect(() => {
     if (!store) return
-    store.setPortraitUpload(form.portraitUploadUrl).catch(reportError)
-  }, [store, form.portraitUploadUrl, reportError])
+    trackLoad(store.setPortraitUpload(form.portraitUploadUrl))
+  }, [store, form.portraitUploadUrl, trackLoad])
 
   useEffect(() => {
-    if (!store || form.backgroundChoice === 'green' || form.backgroundChoice === 'upload') return
+    if (!store || form.backgroundChoice === 'green') return
     const name = resolveBackgroundPreset(form.backgroundChoice, store.backgroundManifest)
-    store.ensureBackground(name).catch(reportError)
-  }, [store, form.backgroundChoice, reportError])
+    trackLoad(store.ensureBackground(name))
+  }, [store, form.backgroundChoice, trackLoad])
 
   useEffect(() => {
     if (!store) return
-    store.setBackgroundUpload(form.backgroundUploadUrl).catch(reportError)
-  }, [store, form.backgroundUploadUrl, reportError])
+    trackLoad(store.setBackgroundUpload(form.backgroundUploadUrl))
+  }, [store, form.backgroundUploadUrl, trackLoad])
 
   return { store, error }
 }
