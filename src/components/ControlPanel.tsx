@@ -23,9 +23,6 @@ export function ControlPanel({
 }: ControlPanelProps) {
   return (
     <section className="controls">
-      <h1>P5R Dialogue Animator</h1>
-      <p className="subtitle">Animated dialogue clips with your choice of background.</p>
-
       {!store ? (
         <p>Loading assets…</p>
       ) : (

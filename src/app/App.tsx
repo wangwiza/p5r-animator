@@ -2,8 +2,10 @@ import { useMemo, useRef } from 'react'
 import { useAnimator } from './useAnimator'
 import { useExport } from './useExport'
 import { usePreviewLoop } from './usePreviewLoop'
+import { publicUrl } from '../assets/publicUrl'
 import { ControlPanel } from '../components/ControlPanel'
 import { PreviewCanvas } from '../components/PreviewCanvas'
+import { RansomText } from '../components/ui/RansomText'
 import { buildRenderSpec } from '../domain/buildRenderSpec'
 import { computeTimeline } from '../domain/timeline'
 import '../styles.css'
@@ -25,14 +27,31 @@ export default function App() {
 
   return (
     <main className="app">
-      <ControlPanel
-        store={store}
-        form={form}
-        updateForm={updateForm}
-        exportState={exportState}
-        error={assetError || exportState.error}
-      />
-      <PreviewCanvas canvasRef={canvasRef} />
+      <div className="backdrop" aria-hidden="true">
+        <div
+          className="backdrop-stars"
+          style={{ backgroundImage: `url(${publicUrl('overlay/stars.webp')})` }}
+        />
+        <div
+          className="backdrop-city"
+          style={{ backgroundImage: `url(${publicUrl('overlay/city-red.webp')})` }}
+        />
+      </div>
+      <div className="layout">
+        <div className="controls-column">
+          <h1 className="site-title">
+            <RansomText text="P5R Animator" />
+          </h1>
+          <ControlPanel
+            store={store}
+            form={form}
+            updateForm={updateForm}
+            exportState={exportState}
+            error={assetError || exportState.error}
+          />
+        </div>
+        <PreviewCanvas canvasRef={canvasRef} />
+      </div>
     </main>
   )
 }
