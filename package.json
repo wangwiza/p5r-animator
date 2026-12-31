@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview --host",
     "generate:presets": "node tools/generate-presets.mjs",
-    "generate:presets:manifest": "node tools/generate-presets.mjs --manifest-only"
+    "generate:presets:manifest": "node tools/generate-presets.mjs --manifest-only",
+    "generate:overlay": "node tools/generate-overlay.mjs"
   },
   "dependencies": {
     "mediabunny": "^1.66.2",

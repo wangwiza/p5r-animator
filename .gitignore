@@ -5,6 +5,7 @@ node_modules/
 /dist-server/
 tools/*
 !tools/generate-presets.mjs
+!tools/generate-overlay.mjs
 /assets/
 /scripts/
 *.log
