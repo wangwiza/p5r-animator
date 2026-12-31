@@ -102,7 +102,7 @@ body {
   inset: 0;
   background-repeat: repeat;
   background-position: center top;
-  background-size: clamp(260px, 24vw, 420px) auto;
+  background-size: clamp(234px, 21.6vw, 377px) auto;
 }
 
 .backdrop-city {
@@ -113,7 +113,7 @@ body {
   height: min(100%, 66.6667vh);
   height: min(100%, 66.6667dvh);
   background-repeat: no-repeat;
-  background-position: center bottom;
+  background-position: center top;
   background-size: cover;
 }
 

@@ -11,6 +11,7 @@ const STARS_OUT = path.join(OUT_DIR, 'stars.webp')
 
 const MAX_WIDTH = 2560
 const RED = [227, 6, 19]
+const STAR_RED = [168, 8, 8]
 const CITY_QUALITY = '88'
 const STARS_QUALITY = '86'
 
@@ -52,72 +53,14 @@ function generateCity() {
     throw new Error(`Unexpected raw image size: ${raw.length} bytes`)
   }
 
-  // The sky is the only blue-dominant region in city.png. Flood-fill it from the
-  // image edges so stray blue-tinted pixels inside buildings stay opaque.
-  const candidate = new Uint8Array(pixelCount)
-  for (let p = 0; p < pixelCount; p += 1) {
-    const i = p * 4
-    const r = raw[i]
-    const g = raw[i + 1]
-    const b = raw[i + 2]
-    if (b > r + 2 && g >= r && r < 90) candidate[p] = 1
-  }
-
-  const sky = new Uint8Array(pixelCount)
-  const stack = new Int32Array(pixelCount)
-  let stackSize = 0
-
-  const seed = (p) => {
-    if (candidate[p] && !sky[p]) {
-      sky[p] = 1
-      stack[stackSize] = p
-      stackSize += 1
-    }
-  }
-
-  for (let x = 0; x < width; x += 1) seed(x)
-  for (let y = 0; y < height; y += 1) {
-    seed(y * width)
-    seed(y * width + width - 1)
-  }
-
-  while (stackSize > 0) {
-    stackSize -= 1
-    const p = stack[stackSize]
-    const x = p % width
-    if (x > 0) seed(p - 1)
-    if (x < width - 1) seed(p + 1)
-    if (p >= width) seed(p - width)
-    if (p < pixelCount - width) seed(p + width)
-  }
-
-  // Expand the cutout by one pixel to remove the blue anti-aliased sky rim.
-  const clear = new Uint8Array(sky)
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const p = y * width + x
-      if (!sky[p]) continue
-      for (let dy = -1; dy <= 1; dy += 1) {
-        const ny = y + dy
-        if (ny < 0 || ny >= height) continue
-        for (let dx = -1; dx <= 1; dx += 1) {
-          const nx = x + dx
-          if (nx < 0 || nx >= width) continue
-          clear[ny * width + nx] = 1
-        }
-      }
-    }
-  }
-
   const output = Buffer.alloc(pixelCount * 4)
   for (let p = 0; p < pixelCount; p += 1) {
-    if (clear[p]) continue
     const i = p * 4
     const luminance = Math.max(raw[i], raw[i + 1], raw[i + 2]) / 255
     output[i] = Math.round(luminance * RED[0])
     output[i + 1] = Math.round(luminance * RED[1])
     output[i + 2] = Math.round(luminance * RED[2])
-    output[i + 3] = 255
+    output[i + 3] = raw[i + 3]
   }
 
   runMagick(
@@ -140,15 +83,61 @@ function generateCity() {
 }
 
 function generateStars() {
-  runMagick([
+  const crop = { x: 40, y: 300, width: 675, height: 627 }
+  const { width: sourceWidth, height: sourceHeight } = identifySize(STARS_SRC)
+  if (
+    crop.x < 0 ||
+    crop.y < 0 ||
+    crop.x + crop.width > sourceWidth ||
+    crop.y + crop.height > sourceHeight
+  ) {
+    throw new Error('Stars crop is outside the source image')
+  }
+
+  const pixelCount = crop.width * crop.height
+  const raw = runMagick([
     STARS_SRC,
-    '-quality',
-    STARS_QUALITY,
-    '-define',
-    'webp:method=6',
-    STARS_OUT,
+    '-crop',
+    `${crop.width}x${crop.height}+${crop.x}+${crop.y}`,
+    '+repage',
+    '-depth',
+    '8',
+    'rgba:-',
   ])
-  console.log(`Wrote ${path.relative(ROOT, STARS_OUT)}`)
+  if (raw.length !== pixelCount * 4) {
+    throw new Error(`Unexpected raw image size: ${raw.length} bytes`)
+  }
+
+  // Recolor the white star sections into the red used by the rest of the pattern.
+  for (let p = 0; p < pixelCount; p += 1) {
+    const i = p * 4
+    const r = raw[i]
+    const g = raw[i + 1]
+    const b = raw[i + 2]
+    if (Math.min(g, b) > 40) {
+      const luminance = Math.max(r, g, b) / 255
+      raw[i] = Math.round(luminance * STAR_RED[0])
+      raw[i + 1] = Math.round(luminance * STAR_RED[1])
+      raw[i + 2] = Math.round(luminance * STAR_RED[2])
+    }
+  }
+
+  runMagick(
+    [
+      '-size',
+      `${crop.width}x${crop.height}`,
+      '-depth',
+      '8',
+      'rgba:-',
+      '-quality',
+      STARS_QUALITY,
+      '-define',
+      'webp:method=6',
+      STARS_OUT,
+    ],
+    { input: raw },
+  )
+  console.log(`Wrote ${path.relative(ROOT, STARS_OUT)} (${crop.width}x${crop.height})`)
 }
 
 mkdirSync(OUT_DIR, { recursive: true })
