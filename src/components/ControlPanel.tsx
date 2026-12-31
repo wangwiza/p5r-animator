@@ -1,6 +1,5 @@
 import type { AssetStore } from '../assets/AssetStore'
 import type { ExportController } from '../app/useExport'
-import { nameDefaultsPatch } from '../domain/characterDefaults'
 import type { AnimatorFormState } from '../domain/form'
 import { BackgroundControls } from './BackgroundControls'
 import { CharacterControls } from './CharacterControls'
@@ -22,8 +21,6 @@ export function ControlPanel({
   exportState,
   error,
 }: ControlPanelProps) {
-  const character = store?.getCharacter(form.characterId) ?? null
-
   return (
     <section className="controls">
       <h1>P5R Dialogue Animator</h1>
@@ -35,11 +32,7 @@ export function ControlPanel({
         <>
           <BackgroundControls store={store} form={form} updateForm={updateForm} />
           <CharacterControls store={store} form={form} updateForm={updateForm} />
-          <DialogueControls
-            form={form}
-            updateForm={updateForm}
-            onResetDefaults={character ? () => updateForm(nameDefaultsPatch(character)) : undefined}
-          />
+          <DialogueControls form={form} updateForm={updateForm} />
           <ExportPanel state={exportState} error={error} />
         </>
       )}
