@@ -1,4 +1,5 @@
 import type { ExportController } from '../app/useExport'
+import { RansomText } from './ui/RansomText'
 
 interface ExportPanelProps {
   state: ExportController
@@ -16,7 +17,7 @@ export function ExportPanel({ state, error }: ExportPanelProps) {
         onClick={state.exportVideo}
         disabled={!!state.status && state.progress < 1}
       >
-        Export video
+        <RansomText text="Export video" />
       </button>
 
       {state.status && <p className="status">{state.status}</p>}
@@ -29,7 +30,7 @@ export function ExportPanel({ state, error }: ExportPanelProps) {
 
       {state.downloadUrl && (
         <a className="download" href={state.downloadUrl} download={state.downloadName}>
-          Download {extension}
+          <RansomText text={`Download ${extension}`} />
         </a>
       )}
 
