@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
 import { DEFAULT_DOWNLOAD_NAME } from '../domain/defaults'
 import type { RenderSpec, Timeline } from '../domain/types'
-import { exportVideo } from '../export'
 
 interface ExportParams {
   store: AssetStore | null
@@ -41,6 +40,7 @@ export function useExport({ store, spec, timeline }: ExportParams): ExportContro
     setProgress(0)
 
     try {
+      const { exportVideo } = await import('../export')
       const result = await exportVideo({
         spec,
         assets: store,
@@ -59,6 +59,7 @@ export function useExport({ store, spec, timeline }: ExportParams): ExportContro
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
       setStatus('')
+      setProgress(0)
     }
   }, [spec, store, timeline])
 
