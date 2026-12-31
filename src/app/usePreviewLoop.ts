@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
 import type { RenderSpec, Timeline } from '../domain/types'
 import { renderFrame } from '../render'
@@ -11,8 +11,16 @@ interface PreviewLoopParams {
 }
 
 export function usePreviewLoop({ canvasRef, store, spec, timeline }: PreviewLoopParams): void {
+  const latest = useRef({ spec, timeline })
+
   useEffect(() => {
-    if (!store || !timeline || !canvasRef.current) return
+    latest.current = { spec, timeline }
+  })
+
+  const ready = !!store && !!timeline
+
+  useEffect(() => {
+    if (!store || !ready || !canvasRef.current) return
 
     const ctx = canvasRef.current.getContext('2d')
     if (!ctx) return
@@ -20,12 +28,15 @@ export function usePreviewLoop({ canvasRef, store, spec, timeline }: PreviewLoop
     let frame = 0
     const start = performance.now()
     const loop = () => {
-      const time = ((performance.now() - start) / 1000) % timeline.totalDuration
-      renderFrame(ctx, spec, store, timeline, time)
+      const { spec: currentSpec, timeline: currentTimeline } = latest.current
+      if (currentTimeline) {
+        const time = ((performance.now() - start) / 1000) % currentTimeline.totalDuration
+        renderFrame(ctx, currentSpec, store, currentTimeline, time)
+      }
       frame = requestAnimationFrame(loop)
     }
 
     loop()
     return () => cancelAnimationFrame(frame)
-  }, [canvasRef, store, spec, timeline])
+  }, [canvasRef, store, ready])
 }
