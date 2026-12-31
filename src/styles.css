@@ -280,6 +280,8 @@ input, select, textarea {
   background: #fff;
   color: #000;
   font: inherit;
+  font-family: 'Optima Nova', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
 }
 
 input::placeholder,
@@ -291,6 +293,8 @@ textarea::placeholder {
 select option {
   background: #fff;
   color: #000;
+  font-family: 'Optima Nova', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
 }
 
 input:disabled,
