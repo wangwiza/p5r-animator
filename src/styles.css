@@ -130,7 +130,7 @@ body {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: clamp(320px, 24vw, 460px) minmax(0, 1fr);
+  grid-template-columns: clamp(340px, 26vw, 500px) minmax(0, 1fr);
   gap: clamp(18px, 2vw, 32px);
   width: 100%;
   height: 100%;
@@ -181,16 +181,30 @@ body {
 
 .controls {
   flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  padding: 0;
+  padding: 0 clamp(12px, 1.2vw, 20px);
   border: 0;
   background: transparent;
   box-shadow: none;
+  overflow: hidden;
+}
+
+.controls-scroll {
+  flex: 1 1 0;
+  min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-color: #4a4d57 #121216;
   scrollbar-width: thin;
+}
+
+.export-panel {
+  flex: 0 0 auto;
+  margin-top: clamp(10px, 1vw, 14px);
+  padding-bottom: clamp(10px, 1vw, 14px);
 }
 
 label {
@@ -372,10 +386,83 @@ button { cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
 
 button.export {
-  background: #c8102e;
-  border-color: #e02242;
+  --quad-blue: #0a1cff;
+  --quad-cyan: #28e6ff;
+  --quad-blue-opacity: 0.5;
+  --quad-cyan-opacity: 0.8;
+  --quad-bleed-x: 8px;
+  --quad-bleed-y: 14px;
+  position: relative;
+  isolation: isolate;
+  width: auto;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font-weight: 700;
-  padding: 12px;
+}
+
+button.export .export-content {
+  position: relative;
+  display: block;
+}
+
+button.export .option-quads {
+  position: absolute;
+  inset: calc(-1 * var(--quad-bleed-y)) calc(-1 * var(--quad-bleed-x));
+  z-index: 2;
+  pointer-events: none;
+}
+
+button.export .option-quad {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+button.export .option-quad::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+
+button.export .option-quad--blue {
+  z-index: 0;
+  opacity: var(--quad-blue-opacity);
+}
+
+button.export .option-quad--blue::before {
+  background: var(--quad-blue);
+}
+
+button.export .option-quad--cyan {
+  z-index: 1;
+  opacity: var(--quad-cyan-opacity);
+}
+
+button.export .option-quad--cyan::before {
+  background: var(--quad-cyan);
+}
+
+button.export .option-quad-invert {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+button.export .option-quad-copy {
+  position: absolute;
+  inset: var(--quad-bleed-y) var(--quad-bleed-x);
+  filter: invert(1);
+}
+
+button.export .ransom-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: clamp(33px, 2.1vw, 36px);
 }
 
 button.link {
@@ -519,6 +606,12 @@ button.link {
     flex: 0 0 auto;
     height: auto;
     padding: 0;
+    overflow: visible;
+  }
+
+  .controls-scroll {
+    flex: 0 0 auto;
+    min-height: auto;
     overflow: visible;
   }
 

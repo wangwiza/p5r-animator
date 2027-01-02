@@ -27,9 +27,11 @@ export function ControlPanel({
         <p>Loading assets…</p>
       ) : (
         <>
-          <BackgroundControls store={store} form={form} updateForm={updateForm} />
-          <CharacterControls store={store} form={form} updateForm={updateForm} />
-          <DialogueControls form={form} updateForm={updateForm} />
+          <div className="controls-scroll">
+            <BackgroundControls store={store} form={form} updateForm={updateForm} />
+            <CharacterControls store={store} form={form} updateForm={updateForm} />
+            <DialogueControls form={form} updateForm={updateForm} />
+          </div>
           <ExportPanel state={exportState} error={error} />
         </>
       )}
