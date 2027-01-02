@@ -17,8 +17,8 @@ export function PreviewCanvas({ canvasRef, children }: PreviewCanvasProps) {
       {children}
       <footer className="preview-meta">
         <p className="preview-legal">
-          Unofficial fan project. Persona 5 Royal and related characters are copyright ©
-          ATLUS/SEGA. Character sprites are derived from the game and sourced from{' '}
+          Unofficial fan project, not affiliated with ATLUS or SEGA. Persona 5 Royal assets ©
+          ATLUS/SEGA. Sprites:{' '}
           <a
             href="https://www.spriters-resource.com/playstation_4/persona5royal/"
             target="_blank"
@@ -26,7 +26,7 @@ export function PreviewCanvas({ canvasRef, children }: PreviewCanvasProps) {
           >
             The Spriters Resource
           </a>
-          . Textbox asset by{' '}
+          . Textbox:{' '}
           <a
             href="https://www.youtube.com/@Vermilionaire/featured"
             target="_blank"
@@ -34,8 +34,7 @@ export function PreviewCanvas({ canvasRef, children }: PreviewCanvasProps) {
           >
             Vermillionaire
           </a>
-          . Not affiliated with or endorsed by ATLUS or SEGA. Rights remain with their respective
-          owners.
+          .
         </p>
         <p className="preview-repo">
           Built by{' '}
@@ -48,7 +47,7 @@ export function PreviewCanvas({ canvasRef, children }: PreviewCanvasProps) {
             target="_blank"
             rel="noreferrer"
           >
-            View source on GitHub
+            Source on GitHub
           </a>
         </p>
       </footer>

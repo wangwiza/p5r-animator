@@ -689,6 +689,8 @@ button.link {
   background: rgba(9, 9, 12, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.75);
+  font-family: 'Optima Nova', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
 }
 
 .preview-meta p { margin: 0; line-height: 1.45; }
