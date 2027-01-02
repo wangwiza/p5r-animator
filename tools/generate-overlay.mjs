@@ -9,7 +9,7 @@ const OUT_DIR = path.join(ROOT, 'public', 'overlay')
 const CITY_OUT = path.join(OUT_DIR, 'city-red.webp')
 const STARS_OUT = path.join(OUT_DIR, 'stars.webp')
 
-const MAX_WIDTH = 2560
+const MAX_WIDTH = 1920
 const RED = [227, 6, 19]
 const STAR_RED = [168, 8, 8]
 const CITY_QUALITY = '88'
