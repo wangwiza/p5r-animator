@@ -10,6 +10,10 @@ interface PreviewLoopParams {
   timeline: Timeline | null
 }
 
+const PREVIEW_FPS = 30
+const FRAME_INTERVAL_MS = 1000 / PREVIEW_FPS
+const FRAME_TOLERANCE_MS = 2
+
 export function usePreviewLoop({ canvasRef, store, spec, timeline }: PreviewLoopParams): void {
   const latest = useRef({ spec, timeline })
 
@@ -20,23 +24,66 @@ export function usePreviewLoop({ canvasRef, store, spec, timeline }: PreviewLoop
   const ready = !!store && !!timeline
 
   useEffect(() => {
-    if (!store || !ready || !canvasRef.current) return
+    const canvas = canvasRef.current
+    if (!store || !ready || !canvas) return
 
-    const ctx = canvasRef.current.getContext('2d')
+    const ctx = canvas.getContext('2d')
     if (!ctx) return
 
     let frame = 0
+    let visible = true
+    let lastRender = -Infinity
     const start = performance.now()
-    const loop = () => {
+
+    const draw = (now: number) => {
       const { spec: currentSpec, timeline: currentTimeline } = latest.current
-      if (currentTimeline) {
-        const time = ((performance.now() - start) / 1000) % currentTimeline.totalDuration
-        renderFrame(ctx, currentSpec, store, currentTimeline, time)
+      if (!currentTimeline) return
+
+      const time = ((now - start) / 1000) % currentTimeline.totalDuration
+      renderFrame(ctx, currentSpec, store, currentTimeline, time)
+    }
+
+    const loop = (now: number) => {
+      if (!visible) {
+        frame = 0
+        return
       }
+
+      frame = requestAnimationFrame(loop)
+      if (now - lastRender < FRAME_INTERVAL_MS - FRAME_TOLERANCE_MS) return
+
+      lastRender = now
+      draw(now)
+    }
+
+    const startLoop = () => {
+      if (frame || !visible) return
       frame = requestAnimationFrame(loop)
     }
 
-    loop()
-    return () => cancelAnimationFrame(frame)
+    const stopLoop = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+
+      visible = entry.isIntersecting
+      if (visible) {
+        lastRender = -Infinity
+        startLoop()
+      } else {
+        stopLoop()
+      }
+    })
+
+    observer.observe(canvas)
+    startLoop()
+    return () => {
+      observer.disconnect()
+      stopLoop()
+    }
   }, [canvasRef, store, ready])
 }
