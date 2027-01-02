@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
 import type { RenderSpec, Timeline } from '../domain/types'
 
@@ -19,6 +19,8 @@ export interface ExportController {
   exportGif: () => Promise<void>
 }
 
+const SUCCESS_MESSAGE_DURATION_MS = 5_000
+
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -37,6 +39,17 @@ export function useExport({ store, spec, timeline }: ExportParams): ExportContro
   const [error, setError] = useState('')
   const [isExporting, setIsExporting] = useState(false)
   const busyRef = useRef(false)
+
+  useEffect(() => {
+    if (isExporting || !status || error) return
+
+    const timeoutId = window.setTimeout(() => {
+      setStatus('')
+      setProgress(0)
+    }, SUCCESS_MESSAGE_DURATION_MS)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [error, isExporting, status])
 
   const runExport = useCallback(
     async (kind: ExportKind) => {
@@ -59,9 +72,10 @@ export function useExport({ store, spec, timeline }: ExportParams): ExportContro
         const result = kind === 'gif' ? await api.exportGif(request) : await api.exportVideo(request)
 
         downloadBlob(result.blob, `p5r-dialogue.${result.extension}`)
-        setStatus(result.note ? `Done. ${result.note}` : 'Done — download started.')
+        setStatus(result.note ? `Done. ${result.note}` : 'Done. Download started.')
         setProgress(1)
       } catch (cause) {
+        console.error('Export failed:', cause)
         setError(cause instanceof Error ? cause.message : String(cause))
         setStatus('')
         setProgress(0)

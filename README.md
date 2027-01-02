@@ -18,7 +18,7 @@ These materials remain subject to their respective owners' copyrights and licens
 
 ### Asset sources
 
-- Persona 5 Royal character sprites: [The Spriters Resource — Persona 5 Royal (PS4)](https://www.spriters-resource.com/playstation_4/persona5royal/)
+- Persona 5 Royal character sprites: [The Spriters Resource - Persona 5 Royal (PS4)](https://www.spriters-resource.com/playstation_4/persona5royal/)
 - Textbox animation asset: Vermillionaire on [YouTube](https://www.youtube.com/@Vermilionaire/featured)
 
 This repository currently includes these third-party assets because the repository owner chose to include them. Their presence here does not grant any rights to reuse, copy, or redistribute them. Please review the source terms before publishing or redistributing this project.
