@@ -1,6 +1,11 @@
+import { DEFAULT_CHARACTER_ID } from './defaults'
 import type { AnimatorFormState } from './form'
 import { formatHighlightIndices, parseHighlightIndices } from './highlights'
-import type { PresetCharacter } from './types'
+import type { PresetCharacter, PresetManifest } from './types'
+
+export function defaultCharacter(manifest: PresetManifest): PresetCharacter | null {
+  return manifest[DEFAULT_CHARACTER_ID] ?? Object.values(manifest)[0] ?? null
+}
 
 function defaultHighlightString(character: PresetCharacter): string {
   return formatHighlightIndices(

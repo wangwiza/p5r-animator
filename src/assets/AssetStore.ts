@@ -1,3 +1,4 @@
+import { defaultCharacter } from '../domain/characterDefaults'
 import { mergePresetDefaults } from '../domain/presets'
 import type {
   BackgroundManifest,
@@ -7,6 +8,7 @@ import type {
   PresetDefaults,
   PresetLayer,
   PresetManifest,
+  PresetVariant,
   TextboxManifest,
 } from '../domain/types'
 import { loadImage } from './loadImage'
@@ -19,6 +21,28 @@ interface AssetStoreData {
   presetManifest: PresetManifest
   backgroundManifest: BackgroundManifest
   defaultBackground: HTMLImageElement
+  initialVariantImages: ReadonlyMap<string, HTMLImageElement>
+}
+
+function variantFiles(variant: PresetVariant): string[] {
+  return Array.from(
+    new Set([
+      variant.base,
+      ...variant.eyes.map((layer) => layer.file),
+      ...variant.mouths.map((layer) => layer.file),
+    ]),
+  )
+}
+
+async function loadVariantImages(files: string[]): Promise<Map<string, HTMLImageElement>> {
+  const results = await Promise.allSettled(
+    files.map(async (file) => ({ file, image: await loadImage(publicUrl(file)) })),
+  )
+  const images = new Map<string, HTMLImageElement>()
+  for (const result of results) {
+    if (result.status === 'fulfilled') images.set(result.value.file, result.value.image)
+  }
+  return images
 }
 
 export interface PresetLayerImage {
@@ -32,7 +56,7 @@ export class AssetStore {
   readonly backgroundManifest: BackgroundManifest
 
   private readonly textbox: HTMLImageElement
-  private readonly images = new Map<string, HTMLImageElement>()
+  private readonly images: Map<string, HTMLImageElement>
   private readonly variantLoads = new Map<string, Promise<void>>()
   private readonly backgroundImages = new Map<string, HTMLImageElement>()
   private readonly backgroundLoads = new Map<string, Promise<void>>()
@@ -47,6 +71,7 @@ export class AssetStore {
     this.textboxManifest = data.textboxManifest
     this.presetManifest = data.presetManifest
     this.backgroundManifest = data.backgroundManifest
+    this.images = new Map(data.initialVariantImages)
     this.backgroundImages.set(data.backgroundManifest.default, data.defaultBackground)
   }
 
@@ -71,11 +96,7 @@ export class AssetStore {
     if (pending) return pending
 
     const task = (async () => {
-      await Promise.all([
-        this.loadInto(variant.base),
-        ...variant.eyes.map((layer) => this.loadInto(layer.file)),
-        ...variant.mouths.map((layer) => this.loadInto(layer.file)),
-      ])
+      await Promise.all(variantFiles(variant).map((file) => this.loadInto(file)))
     })()
 
     this.variantLoads.set(key, task)
@@ -177,12 +198,16 @@ export async function createAssetStore(): Promise<AssetStore> {
   ])
 
   const presetManifest = mergePresetDefaults(generatedPresets, presetDefaults)
+  const initialCharacter = defaultCharacter(presetManifest)
+  const initialVariant = initialCharacter?.variants.find(
+    (variant) => variant.id === initialCharacter.defaultVariantId,
+  )
 
-  const [textbox, defaultBackground] = await Promise.all([
+  const [textbox, defaultBackground, , initialVariantImages] = await Promise.all([
     loadImage(publicUrl(textboxManifest.sheet)),
     loadImage(publicUrl(backgroundManifest.items[backgroundManifest.default])),
-    document.fonts.load('44px "Optima Nova"'),
-    document.fonts.load('36px "Optima Nova"'),
+    document.fonts.load('900 44px "Optima Nova"'),
+    loadVariantImages(initialVariant ? variantFiles(initialVariant) : []),
   ])
 
   return new AssetStore({
@@ -191,5 +216,6 @@ export async function createAssetStore(): Promise<AssetStore> {
     presetManifest,
     backgroundManifest,
     defaultBackground,
+    initialVariantImages,
   })
 }

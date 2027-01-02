@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { characterSelectionPatch } from '../domain/characterDefaults'
-import { DEFAULT_CHARACTER_ID, INITIAL_FORM_STATE } from '../domain/defaults'
+import { characterSelectionPatch, defaultCharacter } from '../domain/characterDefaults'
+import { INITIAL_FORM_STATE } from '../domain/defaults'
 import type { AnimatorFormState } from '../domain/form'
 import { useAssetLoading } from './useAssetLoading'
 
@@ -18,8 +18,7 @@ export function useAnimator() {
   useEffect(() => {
     if (!store || appliedStoreRef.current) return
 
-    const character =
-      store.getCharacter(DEFAULT_CHARACTER_ID) ?? Object.values(store.presetManifest)[0]
+    const character = defaultCharacter(store.presetManifest)
     if (!character) return
 
     appliedStoreRef.current = true
