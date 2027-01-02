@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 
 const FONTS = [
   { family: "'Times New Roman', Tinos, serif", weight: 700 },
@@ -144,7 +144,7 @@ function renderLayer(parts: RansomPart[], layer: 'outline' | 'box' | 'fill') {
   )
 }
 
-export function RansomText({ text }: RansomTextProps) {
+export const RansomText = memo(function RansomText({ text }: RansomTextProps) {
   const parts = useMemo(() => buildParts(text), [text])
 
   return (
@@ -158,4 +158,4 @@ export function RansomText({ text }: RansomTextProps) {
       <span className="ransom-layer ransom-layer--fill">{renderLayer(parts, 'fill')}</span>
     </span>
   )
-}
+})

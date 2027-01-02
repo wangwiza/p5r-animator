@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
 import type { AnimatorFormState } from '../domain/form'
 import { BackgroundControls } from './BackgroundControls'
@@ -11,7 +11,11 @@ interface ControlPanelProps {
   updateForm: (patch: Partial<AnimatorFormState>) => void
 }
 
-export function ControlPanel({ store, form, updateForm }: ControlPanelProps) {
+export const ControlPanel = memo(function ControlPanel({
+  store,
+  form,
+  updateForm,
+}: ControlPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollContentRef = useRef<HTMLDivElement>(null)
   const [canScrollDown, setCanScrollDown] = useState(false)
@@ -76,4 +80,4 @@ export function ControlPanel({ store, form, updateForm }: ControlPanelProps) {
       )}
     </section>
   )
-}
+})
