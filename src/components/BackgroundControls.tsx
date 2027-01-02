@@ -2,6 +2,7 @@ import type { AssetStore } from '../assets/AssetStore'
 import { formatName } from '../domain/format'
 import type { AnimatorFormState } from '../domain/form'
 import { Field } from './ui/Field'
+import { SelectMenu, type SelectOption } from './ui/SelectMenu'
 import { UploadButton } from './ui/UploadButton'
 
 interface BackgroundControlsProps {
@@ -12,6 +13,14 @@ interface BackgroundControlsProps {
 
 export function BackgroundControls({ store, form, updateForm }: BackgroundControlsProps) {
   const uploadActive = !!form.backgroundUploadUrl
+  const options: SelectOption[] = [
+    ...(uploadActive ? [{ value: 'upload', label: 'Uploaded background' }] : []),
+    ...Object.keys(store.backgroundManifest.items).map((key) => ({
+      value: `preset:${key}`,
+      label: formatName(key),
+    })),
+    { value: 'green', label: 'greenscreen' },
+  ]
 
   const selectBackground = (choice: string) => {
     if (choice === 'upload') return
@@ -21,18 +30,12 @@ export function BackgroundControls({ store, form, updateForm }: BackgroundContro
   return (
     <Field label="Background">
       <div className="select-row">
-        <select
+        <SelectMenu
           value={uploadActive ? 'upload' : form.backgroundChoice}
-          onChange={(event) => selectBackground(event.target.value)}
-        >
-          {uploadActive && <option value="upload">Uploaded background</option>}
-          {Object.keys(store.backgroundManifest.items).map((key) => (
-            <option key={key} value={`preset:${key}`}>
-              {formatName(key)}
-            </option>
-          ))}
-          <option value="green">greenscreen</option>
-        </select>
+          options={options}
+          onChange={selectBackground}
+          ariaLabel="Background"
+        />
         <UploadButton
           ariaLabel="Upload a background"
           accept="image/png,image/webp,image/jpeg"

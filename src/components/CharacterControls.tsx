@@ -2,6 +2,7 @@ import type { AssetStore } from '../assets/AssetStore'
 import { characterSelectionPatch } from '../domain/characterDefaults'
 import type { AnimatorFormState } from '../domain/form'
 import { Field } from './ui/Field'
+import { SelectMenu, type SelectOption } from './ui/SelectMenu'
 import { UploadButton } from './ui/UploadButton'
 
 interface CharacterControlsProps {
@@ -17,6 +18,14 @@ export function CharacterControls({ store, form, updateForm }: CharacterControls
   const character = store.getCharacter(form.characterId)
   const variants = character?.variants ?? []
   const uploadActive = !!form.portraitUploadUrl
+  const characterOptions: SelectOption[] = [
+    ...(uploadActive ? [{ value: 'upload', label: 'Uploaded portrait' }] : []),
+    ...characters.map((entry) => ({ value: entry.id, label: entry.displayName })),
+  ]
+  const variantOptions: SelectOption[] = variants.map((variant) => ({
+    value: variant.id,
+    label: `${variant.label}${variant.eyes.length === 0 ? ' (mouth only)' : ''}`,
+  }))
 
   const selectCharacter = (characterId: string) => {
     if (characterId === 'upload') return
@@ -30,17 +39,12 @@ export function CharacterControls({ store, form, updateForm }: CharacterControls
     <>
       <Field label="Character">
         <div className="select-row">
-          <select
+          <SelectMenu
             value={uploadActive ? 'upload' : form.characterId}
-            onChange={(event) => selectCharacter(event.target.value)}
-          >
-            {uploadActive && <option value="upload">Uploaded portrait</option>}
-            {characters.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.displayName}
-              </option>
-            ))}
-          </select>
+            options={characterOptions}
+            onChange={selectCharacter}
+            ariaLabel="Character"
+          />
           <UploadButton
             ariaLabel="Upload a portrait"
             accept="image/png,image/webp,image/jpeg"
@@ -50,18 +54,13 @@ export function CharacterControls({ store, form, updateForm }: CharacterControls
       </Field>
 
       <Field label="Portrait variant">
-        <select
+        <SelectMenu
           value={form.variantId}
-          onChange={(event) => updateForm({ variantId: event.target.value })}
+          options={variantOptions}
+          onChange={(variantId) => updateForm({ variantId })}
+          ariaLabel="Portrait variant"
           disabled={uploadActive || variants.length === 0}
-        >
-          {variants.map((variant) => (
-            <option key={variant.id} value={variant.id}>
-              {variant.label}
-              {variant.eyes.length === 0 ? ' (mouth only)' : ''}
-            </option>
-          ))}
-        </select>
+        />
       </Field>
     </>
   )

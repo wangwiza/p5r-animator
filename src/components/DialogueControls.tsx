@@ -1,5 +1,9 @@
+import type { CSSProperties } from 'react'
 import type { AnimatorFormState } from '../domain/form'
 import { Field } from './ui/Field'
+
+const HOLD_MIN_SECONDS = 1
+const HOLD_MAX_SECONDS = 20
 
 interface DialogueControlsProps {
   form: AnimatorFormState
@@ -7,6 +11,15 @@ interface DialogueControlsProps {
 }
 
 export function DialogueControls({ form, updateForm }: DialogueControlsProps) {
+  const holdProgress =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        ((form.holdSeconds - HOLD_MIN_SECONDS) / (HOLD_MAX_SECONDS - HOLD_MIN_SECONDS)) * 100,
+      ),
+    ) + '%'
+
   return (
     <>
       <Field label="Speaker name">
@@ -32,11 +45,13 @@ export function DialogueControls({ form, updateForm }: DialogueControlsProps) {
 
       <Field label={`Dialogue hold: ${form.holdSeconds.toFixed(1)}s`}>
         <input
+          className="range-slider"
           type="range"
-          min={1}
-          max={20}
+          min={HOLD_MIN_SECONDS}
+          max={HOLD_MAX_SECONDS}
           step={0.5}
           value={form.holdSeconds}
+          style={{ '--range-progress': holdProgress } as CSSProperties}
           onChange={(event) => updateForm({ holdSeconds: Number(event.target.value) })}
         />
       </Field>
