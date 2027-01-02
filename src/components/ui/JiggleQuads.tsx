@@ -124,7 +124,6 @@ interface JiggleQuadsProps {
 export function JiggleQuads({ variant = 'video', paused = false, children }: JiggleQuadsProps) {
   const quads = QUAD_VARIANTS[variant]
   const cyanQuad = quads[1]
-  const rootRef = useRef<HTMLSpanElement | null>(null)
   const layerRefs = useRef<Array<HTMLSpanElement | null>>([])
   const invertRef = useRef<HTMLSpanElement | null>(null)
   const elapsedRef = useRef(0)
@@ -144,19 +143,9 @@ export function JiggleQuads({ variant = 'video', paused = false, children }: Jig
     draw(elapsedRef.current)
     if (paused) return
 
-    const button = rootRef.current?.closest('button')
-    if (!button) return
-
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
-    let running = false
-    let previous = 0
-
-    const stop = () => {
-      if (frame) cancelAnimationFrame(frame)
-      frame = 0
-      running = false
-    }
+    let previous = performance.now()
 
     const tick = (now: number) => {
       elapsedRef.current += Math.min(now - previous, 100) / 1000
@@ -166,50 +155,25 @@ export function JiggleQuads({ variant = 'video', paused = false, children }: Jig
     }
 
     const start = () => {
-      if (running) return
-      running = true
+      cancelAnimationFrame(frame)
+      if (motionQuery.matches) {
+        draw(0)
+        return
+      }
       previous = performance.now()
       frame = requestAnimationFrame(tick)
     }
 
-    const sync = () => {
-      const active =
-        !button.disabled && (button.matches(':hover') || button.matches(':focus-visible'))
-
-      if (!active) {
-        stop()
-        return
-      }
-
-      if (motionQuery.matches) {
-        stop()
-        draw(0)
-        return
-      }
-
-      start()
-    }
-
-    sync()
-    button.addEventListener('pointerenter', sync)
-    button.addEventListener('pointerleave', sync)
-    button.addEventListener('pointercancel', sync)
-    button.addEventListener('focus', sync)
-    button.addEventListener('blur', sync)
-    motionQuery.addEventListener('change', sync)
+    start()
+    motionQuery.addEventListener('change', start)
     return () => {
-      stop()
-      button.removeEventListener('pointerenter', sync)
-      button.removeEventListener('pointerleave', sync)
-      button.removeEventListener('pointercancel', sync)
-      button.removeEventListener('focus', sync)
-      button.removeEventListener('blur', sync)
-      motionQuery.removeEventListener('change', sync)
+      cancelAnimationFrame(frame)
+      motionQuery.removeEventListener('change', start)
     }
   }, [cyanQuad, paused, quads])
 
   return (
-    <span ref={rootRef} className="option-quads" aria-hidden="true">
+    <span className="option-quads" aria-hidden="true">
       {quads.map((quad, index) => (
         <span
           key={quad.className}

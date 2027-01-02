@@ -5,6 +5,7 @@ import { usePreviewLoop } from './usePreviewLoop'
 import { publicUrl } from '../assets/publicUrl'
 import { ControlPanel } from '../components/ControlPanel'
 import { ExportPanel } from '../components/ExportPanel'
+import { LoadingScreen } from '../components/LoadingScreen'
 import { PreviewCanvas } from '../components/PreviewCanvas'
 import { RansomText } from '../components/ui/RansomText'
 import { buildRenderSpec } from '../domain/buildRenderSpec'
@@ -25,6 +26,7 @@ export default function App() {
   const exportState = useExport({ store, spec, timeline })
 
   if (assetError && !store) return <div className="fatal">Failed to start: {assetError}</div>
+  if (!store) return <LoadingScreen />
 
   return (
     <main className="app">

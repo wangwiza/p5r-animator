@@ -3,39 +3,6 @@ import { DIALOGUE, DIALOGUE_VERTICAL_OFFSET, FONT, GROUP_OPACITY } from '../cons
 import { clamp01 } from '../math'
 import { wrapText } from './wrapText'
 
-interface DialogueLayout {
-  fontSize: number
-  lines: string[]
-}
-
-const DIALOGUE_CACHE_LIMIT = 32
-const dialogueLayouts = new Map<string, DialogueLayout>()
-
-function layoutDialogue(ctx: CanvasRenderingContext2D, text: string): DialogueLayout {
-  const cached = dialogueLayouts.get(text)
-  if (cached) return cached
-
-  let fontSize = DIALOGUE.fontSize
-  let lines: string[] = []
-  for (; fontSize >= DIALOGUE.minFontSize; fontSize -= 1) {
-    ctx.font = `900 ${fontSize}px ${FONT}`
-    lines = wrapText(ctx, text, DIALOGUE.width)
-    if (lines.length <= DIALOGUE.maxLines) break
-  }
-  if (fontSize < DIALOGUE.minFontSize) {
-    fontSize = DIALOGUE.minFontSize
-    lines = lines.slice(0, DIALOGUE.maxLines)
-  }
-
-  const layout = { fontSize, lines }
-  if (dialogueLayouts.size >= DIALOGUE_CACHE_LIMIT) {
-    const oldest = dialogueLayouts.keys().next().value
-    if (oldest !== undefined) dialogueLayouts.delete(oldest)
-  }
-  dialogueLayouts.set(text, layout)
-  return layout
-}
-
 export function drawDialogue(
   ctx: CanvasRenderingContext2D,
   spec: RenderSpec,
@@ -50,7 +17,18 @@ export function drawDialogue(
     return
   }
 
-  const { fontSize, lines } = layoutDialogue(ctx, spec.dialogue)
+  let fontSize = DIALOGUE.fontSize
+  let lines: string[] = []
+  for (; fontSize >= DIALOGUE.minFontSize; fontSize -= 1) {
+    ctx.font = `900 ${fontSize}px ${FONT}`
+    lines = wrapText(ctx, spec.dialogue, DIALOGUE.width)
+    if (lines.length <= DIALOGUE.maxLines) break
+  }
+  if (fontSize < DIALOGUE.minFontSize) {
+    fontSize = DIALOGUE.minFontSize
+    lines = lines.slice(0, DIALOGUE.maxLines)
+  }
+
   const alpha = clamp01((time - timeline.dialogueFadeStart) / timeline.dialogueFadeDuration)
   const centerY = DIALOGUE.y + DIALOGUE.height / 2 + DIALOGUE_VERTICAL_OFFSET
 

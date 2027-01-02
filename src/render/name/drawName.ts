@@ -8,31 +8,6 @@ import {
 } from '../constants'
 import { nameMotion } from './motion'
 
-interface NameMetrics {
-  chars: string[]
-  widths: number[]
-  total: number
-}
-
-const NAME_CACHE_LIMIT = 64
-const nameMetricsCache = new Map<string, NameMetrics>()
-
-function measureName(ctx: CanvasRenderingContext2D, name: string): NameMetrics {
-  const cached = nameMetricsCache.get(name)
-  if (cached) return cached
-
-  const chars = Array.from(name)
-  const widths = chars.map((char) => ctx.measureText(char).width)
-  const total = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, chars.length - 1)
-  const metrics = { chars, widths, total }
-  if (nameMetricsCache.size >= NAME_CACHE_LIMIT) {
-    const oldest = nameMetricsCache.keys().next().value
-    if (oldest !== undefined) nameMetricsCache.delete(oldest)
-  }
-  nameMetricsCache.set(name, metrics)
-  return metrics
-}
-
 export function drawName(
   ctx: CanvasRenderingContext2D,
   spec: RenderSpec,
@@ -49,7 +24,9 @@ export function drawName(
   ctx.font = `900 ${NAME.fontSize}px ${FONT}`
   ctx.textBaseline = 'middle'
 
-  const { chars, widths, total } = measureName(ctx, spec.name)
+  const chars = Array.from(spec.name)
+  const widths = chars.map((char) => ctx.measureText(char).width)
+  const total = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, chars.length - 1)
   const boxOrder = new Map(spec.nameHighlightIndices.map((index, order) => [index, order]))
   let x = -total / 2
 

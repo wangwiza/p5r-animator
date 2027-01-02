@@ -21,7 +21,6 @@ interface AssetStoreData {
   presetManifest: PresetManifest
   backgroundManifest: BackgroundManifest
   defaultBackground: HTMLImageElement
-  initialVariantImages: ReadonlyMap<string, HTMLImageElement>
 }
 
 function variantFiles(variant: PresetVariant): string[] {
@@ -32,17 +31,6 @@ function variantFiles(variant: PresetVariant): string[] {
       ...variant.mouths.map((layer) => layer.file),
     ]),
   )
-}
-
-async function loadVariantImages(files: string[]): Promise<Map<string, HTMLImageElement>> {
-  const results = await Promise.allSettled(
-    files.map(async (file) => ({ file, image: await loadImage(publicUrl(file)) })),
-  )
-  const images = new Map<string, HTMLImageElement>()
-  for (const result of results) {
-    if (result.status === 'fulfilled') images.set(result.value.file, result.value.image)
-  }
-  return images
 }
 
 export interface PresetLayerImage {
@@ -56,7 +44,7 @@ export class AssetStore {
   readonly backgroundManifest: BackgroundManifest
 
   private readonly textbox: HTMLImageElement
-  private readonly images: Map<string, HTMLImageElement>
+  private readonly images = new Map<string, HTMLImageElement>()
   private readonly variantLoads = new Map<string, Promise<void>>()
   private readonly backgroundImages = new Map<string, HTMLImageElement>()
   private readonly backgroundLoads = new Map<string, Promise<void>>()
@@ -71,7 +59,6 @@ export class AssetStore {
     this.textboxManifest = data.textboxManifest
     this.presetManifest = data.presetManifest
     this.backgroundManifest = data.backgroundManifest
-    this.images = new Map(data.initialVariantImages)
     this.backgroundImages.set(data.backgroundManifest.default, data.defaultBackground)
   }
 
@@ -203,19 +190,23 @@ export async function createAssetStore(): Promise<AssetStore> {
     (variant) => variant.id === initialCharacter.defaultVariantId,
   )
 
-  const [textbox, defaultBackground, , initialVariantImages] = await Promise.all([
+  const [textbox, defaultBackground] = await Promise.all([
     loadImage(publicUrl(textboxManifest.sheet)),
     loadImage(publicUrl(backgroundManifest.items[backgroundManifest.default])),
     document.fonts.load('900 44px "Optima Nova"'),
-    loadVariantImages(initialVariant ? variantFiles(initialVariant) : []),
   ])
 
-  return new AssetStore({
+  const store = new AssetStore({
     textbox,
     textboxManifest,
     presetManifest,
     backgroundManifest,
     defaultBackground,
-    initialVariantImages,
   })
+
+  if (initialCharacter && initialVariant) {
+    await store.ensureVariant(initialCharacter.id, initialVariant.id)
+  }
+
+  return store
 }
