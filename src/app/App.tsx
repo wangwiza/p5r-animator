@@ -4,6 +4,7 @@ import { useExport } from './useExport'
 import { usePreviewLoop } from './usePreviewLoop'
 import { publicUrl } from '../assets/publicUrl'
 import { ControlPanel } from '../components/ControlPanel'
+import { ExportPanel } from '../components/ExportPanel'
 import { PreviewCanvas } from '../components/PreviewCanvas'
 import { RansomText } from '../components/ui/RansomText'
 import { buildRenderSpec } from '../domain/buildRenderSpec'
@@ -43,15 +44,13 @@ export default function App() {
             <img className="site-logo" src={publicUrl('logo.webp')} alt="P5R" />
             <RansomText text="Animator" />
           </h1>
-          <ControlPanel
-            store={store}
-            form={form}
-            updateForm={updateForm}
-            exportState={exportState}
-            error={assetError || exportState.error}
-          />
+          <ControlPanel store={store} form={form} updateForm={updateForm} />
         </div>
-        <PreviewCanvas canvasRef={canvasRef} />
+        <PreviewCanvas canvasRef={canvasRef}>
+          {store && (
+            <ExportPanel state={exportState} error={assetError || exportState.error} />
+          )}
+        </PreviewCanvas>
       </div>
     </main>
   )

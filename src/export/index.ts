@@ -1,5 +1,6 @@
 import { findH264Codec, webCodecsAvailable } from './capabilities'
 import { WEBM_NOTE } from './constants'
+import { encodeGif } from './gifEncoder'
 import { encodeWithMediabunny } from './mediabunnyEncoder'
 import { recordWebM } from './mediaRecorderEncoder'
 import type { ExportRequest, ExportResult } from './types'
@@ -35,4 +36,9 @@ export async function exportVideo(request: ExportRequest): Promise<ExportResult>
 
   const blob = await recordWebM(request)
   return { blob, extension: 'webm', tier: 'webm-mediarecorder', note: WEBM_NOTE }
+}
+
+export async function exportGif(request: ExportRequest): Promise<ExportResult> {
+  const blob = await encodeGif(request)
+  return { blob, extension: 'gif', tier: 'gif' }
 }

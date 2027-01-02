@@ -2,8 +2,8 @@ import type { AssetStore } from '../assets/AssetStore'
 import type { RenderSpec, Timeline } from '../domain/types'
 
 export type ProgressCallback = (progress: number) => void
-export type ExportExtension = 'mp4' | 'webm'
-export type ExportTier = 'h264-mp4' | 'webm-mediabunny' | 'webm-mediarecorder'
+export type ExportExtension = 'mp4' | 'webm' | 'gif'
+export type ExportTier = 'h264-mp4' | 'webm-mediabunny' | 'webm-mediarecorder' | 'gif'
 
 export interface ExportResult {
   blob: Blob

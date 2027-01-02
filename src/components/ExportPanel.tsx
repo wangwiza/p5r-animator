@@ -8,39 +8,60 @@ interface ExportPanelProps {
 }
 
 export function ExportPanel({ state, error }: ExportPanelProps) {
-  const extension = state.downloadName.split('.').pop()?.toUpperCase()
+  const showProgress = state.isExporting
+  const hasFeedback = Boolean(state.status || showProgress || error)
 
   return (
     <div className="export-panel">
-      <button
-        type="button"
-        className="export"
-        onClick={state.exportVideo}
-        disabled={!!state.status && state.progress < 1}
-      >
-        <span className="export-content">
-          <RansomText text="Export video" />
-          <JiggleQuads paused={!!state.status && state.progress < 1}>
+      <div className="export-actions">
+        <button
+          type="button"
+          className="export"
+          onClick={state.exportVideo}
+          disabled={state.isExporting}
+        >
+          <span className="export-content">
             <RansomText text="Export video" />
-          </JiggleQuads>
-        </span>
-      </button>
+            <JiggleQuads paused={state.isExporting}>
+              <RansomText text="Export video" />
+            </JiggleQuads>
+          </span>
+        </button>
 
-      {state.status && <p className="status">{state.status}</p>}
+        <button
+          type="button"
+          className="export"
+          onClick={state.exportGif}
+          disabled={state.isExporting}
+        >
+          <span className="export-content">
+            <RansomText text="Export GIF" />
+            <JiggleQuads variant="gif" paused={state.isExporting}>
+              <RansomText text="Export GIF" />
+            </JiggleQuads>
+          </span>
+        </button>
+      </div>
 
-      {state.progress > 0 && state.progress < 1 && (
-        <div className="progress">
-          <div style={{ width: `${state.progress * 100}%` }} />
+      {hasFeedback && (
+        <div className="export-feedback">
+          {state.status && <p className="status">{state.status}</p>}
+
+          {showProgress && (
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(state.progress * 100)}
+            >
+              <div style={{ width: `${state.progress * 100}%` }} />
+            </div>
+          )}
+
+          {error && <p className="error">{error}</p>}
         </div>
       )}
-
-      {state.downloadUrl && (
-        <a className="download" href={state.downloadUrl} download={state.downloadName}>
-          <RansomText text={`Download ${extension}`} />
-        </a>
-      )}
-
-      {error && <p className="error">{error}</p>}
     </div>
   )
 }

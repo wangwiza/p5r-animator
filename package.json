@@ -12,6 +12,7 @@
     "generate:overlay": "node tools/generate-overlay.mjs"
   },
   "dependencies": {
+    "gifenc": "^1.0.3",
     "mediabunny": "^1.66.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

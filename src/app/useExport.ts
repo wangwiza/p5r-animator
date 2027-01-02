@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
-import { DEFAULT_DOWNLOAD_NAME } from '../domain/defaults'
 import type { RenderSpec, Timeline } from '../domain/types'
 
 interface ExportParams {
@@ -9,66 +8,80 @@ interface ExportParams {
   timeline: Timeline | null
 }
 
+type ExportKind = 'video' | 'gif'
+
 export interface ExportController {
   status: string
   progress: number
-  downloadUrl: string | null
-  downloadName: string
   error: string
+  isExporting: boolean
   exportVideo: () => Promise<void>
+  exportGif: () => Promise<void>
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  anchor.style.display = 'none'
+  document.body.append(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
 export function useExport({ store, spec, timeline }: ExportParams): ExportController {
   const [status, setStatus] = useState('')
   const [progress, setProgress] = useState(0)
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null)
-  const [downloadName, setDownloadName] = useState(DEFAULT_DOWNLOAD_NAME)
   const [error, setError] = useState('')
-  const downloadUrlRef = useRef<string | null>(null)
+  const [isExporting, setIsExporting] = useState(false)
+  const busyRef = useRef(false)
 
-  useEffect(() => {
-    return () => {
-      if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current)
-    }
-  }, [])
+  const runExport = useCallback(
+    async (kind: ExportKind) => {
+      if (!store || !timeline || busyRef.current) return
 
-  const runExport = useCallback(async () => {
-    if (!store || !timeline) return
-
-    setError('')
-    setStatus('Rendering video…')
-    setProgress(0)
-
-    try {
-      const { exportVideo } = await import('../export')
-      const result = await exportVideo({
-        spec,
-        assets: store,
-        timeline,
-        onProgress: (value) => setProgress(value * 0.98),
-      })
-
-      if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current)
-      const url = URL.createObjectURL(result.blob)
-      downloadUrlRef.current = url
-
-      setDownloadUrl(url)
-      setDownloadName(`p5r-dialogue.${result.extension}`)
-      setStatus(result.note ? `Done. ${result.note}` : 'Done — your MP4 is ready.')
-      setProgress(1)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
-      setStatus('')
+      busyRef.current = true
+      setIsExporting(true)
+      setError('')
+      setStatus(kind === 'gif' ? 'Encoding GIF…' : 'Rendering video…')
       setProgress(0)
-    }
-  }, [spec, store, timeline])
+
+      try {
+        const api = await import('../export')
+        const request = {
+          spec,
+          assets: store,
+          timeline,
+          onProgress: (value: number) => setProgress(value * 0.98),
+        }
+        const result = kind === 'gif' ? await api.exportGif(request) : await api.exportVideo(request)
+
+        downloadBlob(result.blob, `p5r-dialogue.${result.extension}`)
+        setStatus(result.note ? `Done. ${result.note}` : 'Done — download started.')
+        setProgress(1)
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : String(cause))
+        setStatus('')
+        setProgress(0)
+      } finally {
+        busyRef.current = false
+        setIsExporting(false)
+      }
+    },
+    [spec, store, timeline],
+  )
+
+  const exportVideo = useCallback(() => runExport('video'), [runExport])
+  const exportGif = useCallback(() => runExport('gif'), [runExport])
 
   return {
     status,
     progress,
-    downloadUrl,
-    downloadName,
     error,
-    exportVideo: runExport,
+    isExporting,
+    exportVideo,
+    exportGif,
   }
 }

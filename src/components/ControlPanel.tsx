@@ -1,27 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AssetStore } from '../assets/AssetStore'
-import type { ExportController } from '../app/useExport'
 import type { AnimatorFormState } from '../domain/form'
 import { BackgroundControls } from './BackgroundControls'
 import { CharacterControls } from './CharacterControls'
 import { DialogueControls } from './DialogueControls'
-import { ExportPanel } from './ExportPanel'
 
 interface ControlPanelProps {
   store: AssetStore | null
   form: AnimatorFormState
   updateForm: (patch: Partial<AnimatorFormState>) => void
-  exportState: ExportController
-  error: string
 }
 
-export function ControlPanel({
-  store,
-  form,
-  updateForm,
-  exportState,
-  error,
-}: ControlPanelProps) {
+export function ControlPanel({ store, form, updateForm }: ControlPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollContentRef = useRef<HTMLDivElement>(null)
   const [canScrollDown, setCanScrollDown] = useState(false)
@@ -64,28 +54,25 @@ export function ControlPanel({
       {!store ? (
         <p>Loading assets…</p>
       ) : (
-        <>
-          <div className={`controls-scroll-wrap${canScrollDown ? ' has-more' : ''}`}>
-            <div className="controls-scroll" ref={scrollRef}>
-              <div ref={scrollContentRef}>
-                <BackgroundControls store={store} form={form} updateForm={updateForm} />
-                <CharacterControls store={store} form={form} updateForm={updateForm} />
-                <DialogueControls form={form} updateForm={updateForm} />
-              </div>
+        <div className={`controls-scroll-wrap${canScrollDown ? ' has-more' : ''}`}>
+          <div className="controls-scroll" ref={scrollRef}>
+            <div ref={scrollContentRef}>
+              <BackgroundControls store={store} form={form} updateForm={updateForm} />
+              <CharacterControls store={store} form={form} updateForm={updateForm} />
+              <DialogueControls form={form} updateForm={updateForm} />
             </div>
-            <button
-              type="button"
-              className="scroll-hint"
-              onClick={scrollDown}
-              aria-label="Scroll down for more settings"
-            >
-              <svg className="scroll-hint-arrow" viewBox="0 0 52 54" aria-hidden="true">
-                <path d="M20 6H32V23H44L26 46L8 23H20Z" />
-              </svg>
-            </button>
           </div>
-          <ExportPanel state={exportState} error={error} />
-        </>
+          <button
+            type="button"
+            className="scroll-hint"
+            onClick={scrollDown}
+            aria-label="Scroll down for more settings"
+          >
+            <svg className="scroll-hint-arrow" viewBox="0 0 52 54" aria-hidden="true">
+              <path d="M20 6H32V23H44L26 46L8 23H20Z" />
+            </svg>
+          </button>
+        </div>
       )}
     </section>
   )

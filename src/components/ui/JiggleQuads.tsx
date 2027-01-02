@@ -17,6 +17,8 @@ interface JiggleQuad {
   scale: number
 }
 
+export type JiggleQuadsVariant = 'video' | 'gif'
+
 const TAU = Math.PI * 2
 // The reference menu highlight loops over 24 frames at 60fps.
 const LOOP_SECONDS = 0.4
@@ -39,37 +41,57 @@ function buildCorners(
   return points.map(([x, y], index) => ({ x, y, ...ROLES[roles[index]] }))
 }
 
-const QUADS: JiggleQuad[] = [
-  {
-    className: 'option-quad option-quad--blue',
-    // Top-left, top-right, bottom-right, bottom-left (clockwise).
-    corners: buildCorners(
-      [
-        [12, 26],
-        [96, 6],
-        [96, 68],
-        [2, 92],
-      ],
-      ['L', 'T', 'R', 'B'],
-    ),
-    phaseOffset: 0,
-    scale: 0.58,
-  },
-  {
-    className: 'option-quad option-quad--cyan',
-    corners: buildCorners(
-      [
-        [8, 28],
-        [82, 2],
-        [96, 74],
-        [10, 98],
-      ],
-      ['L', 'T', 'R', 'B'],
-    ),
-    phaseOffset: Math.PI,
-    scale: 0.68,
-  },
-]
+function buildVariant(
+  bluePoints: Array<[number, number]>,
+  cyanPoints: Array<[number, number]>,
+): JiggleQuad[] {
+  return [
+    {
+      className: 'option-quad option-quad--blue',
+      // Top-left, top-right, bottom-right, bottom-left (clockwise).
+      corners: buildCorners(bluePoints, ['L', 'T', 'R', 'B']),
+      phaseOffset: 0,
+      scale: 0.58,
+    },
+    {
+      className: 'option-quad option-quad--cyan',
+      corners: buildCorners(cyanPoints, ['L', 'T', 'R', 'B']),
+      phaseOffset: Math.PI,
+      scale: 0.68,
+    },
+  ]
+}
+
+const QUAD_VARIANTS: Record<JiggleQuadsVariant, JiggleQuad[]> = {
+  video: buildVariant(
+    [
+      [12, 26],
+      [96, 6],
+      [96, 68],
+      [2, 92],
+    ],
+    [
+      [8, 28],
+      [82, 2],
+      [96, 74],
+      [10, 98],
+    ],
+  ),
+  gif: buildVariant(
+    [
+      [4, 6],
+      [88, 26],
+      [98, 92],
+      [4, 68],
+    ],
+    [
+      [18, 2],
+      [92, 28],
+      [90, 98],
+      [4, 74],
+    ],
+  ),
+}
 
 function signed(value: number, unit: string): string {
   return `${value < 0 ? '-' : '+'} ${Math.abs(value).toFixed(2)}${unit}`
@@ -94,11 +116,14 @@ function polygonAt(quad: JiggleQuad, time: number): string {
 }
 
 interface JiggleQuadsProps {
+  variant?: JiggleQuadsVariant
   paused?: boolean
   children?: ReactNode
 }
 
-export function JiggleQuads({ paused = false, children }: JiggleQuadsProps) {
+export function JiggleQuads({ variant = 'video', paused = false, children }: JiggleQuadsProps) {
+  const quads = QUAD_VARIANTS[variant]
+  const cyanQuad = quads[1]
   const layerRefs = useRef<Array<HTMLSpanElement | null>>([])
   const invertRef = useRef<HTMLSpanElement | null>(null)
   const elapsedRef = useRef(0)
@@ -106,15 +131,16 @@ export function JiggleQuads({ paused = false, children }: JiggleQuadsProps) {
   useEffect(() => {
     const layers = layerRefs.current
     const draw = (time: number) => {
-      QUADS.forEach((quad, index) => {
+      quads.forEach((quad, index) => {
         const layer = layers[index]
         if (layer) layer.style.clipPath = polygonAt(quad, time)
       })
       if (invertRef.current) {
-        invertRef.current.style.clipPath = polygonAt(QUADS[1], time)
+        invertRef.current.style.clipPath = polygonAt(cyanQuad, time)
       }
     }
 
+    draw(elapsedRef.current)
     if (paused) return
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -144,11 +170,11 @@ export function JiggleQuads({ paused = false, children }: JiggleQuadsProps) {
       cancelAnimationFrame(frame)
       motionQuery.removeEventListener('change', start)
     }
-  }, [paused])
+  }, [cyanQuad, paused, quads])
 
   return (
     <span className="option-quads" aria-hidden="true">
-      {QUADS.map((quad, index) => (
+      {quads.map((quad, index) => (
         <span
           key={quad.className}
           ref={(node) => {
@@ -162,7 +188,7 @@ export function JiggleQuads({ paused = false, children }: JiggleQuadsProps) {
         <span
           ref={invertRef}
           className="option-quad-invert"
-          style={{ clipPath: polygonAt(QUADS[1], 0) }}
+          style={{ clipPath: polygonAt(cyanQuad, 0) }}
         >
           <span className="option-quad-copy">{children}</span>
         </span>

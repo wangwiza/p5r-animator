@@ -1,11 +1,12 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../domain/constants'
 
 interface PreviewCanvasProps {
   canvasRef: RefObject<HTMLCanvasElement | null>
+  children?: ReactNode
 }
 
-export function PreviewCanvas({ canvasRef }: PreviewCanvasProps) {
+export function PreviewCanvas({ canvasRef, children }: PreviewCanvasProps) {
   return (
     <div className="preview-column">
       <section className="preview">
@@ -13,6 +14,7 @@ export function PreviewCanvas({ canvasRef }: PreviewCanvasProps) {
           <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} />
         </div>
       </section>
+      {children}
       <footer className="preview-meta">
         <p className="preview-legal">
           Unofficial fan project. Persona 5 Royal and related characters are copyright ©
